@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-29T18:59:05Z",
+  "checked_at": "2026-11-29T22:59:11Z",
   "ok": true,
   "requests": 210,
   "errors": [],
@@ -7,8 +7,8 @@
     "from": "2026-11-29",
     "to": "2027-05-28"
   },
-  "found": 379,
-  "added": 17,
+  "found": 370,
+  "added": 30,
   "config": {
     "collect_days_min": 0,
     "collect_days_max": 180
@@ -29,7 +29,7 @@
         "BCN-HEL"
       ],
       "found": {
-        "HEL-BCN": 118,
+        "HEL-BCN": 117,
         "BCN-HEL": 139
       },
       "failed_legs": []
@@ -76,10 +76,10 @@
       ],
       "found": {
         "HEL-MUC": 59,
-        "MUC-HEL": 57,
+        "MUC-HEL": 50,
         "HEL-AGB": 0,
         "AGB-HEL": 0,
-        "HEL-FMM": 1,
+        "HEL-FMM": 0,
         "FMM-HEL": 0
       },
       "failed_legs": []
@@ -87,16 +87,16 @@
   ],
   "legs": {
     "HEL-BCN": {
-      "found": 118,
+      "found": 117,
       "errors": 0,
-      "added": 15,
-      "total": 267
+      "added": 12,
+      "total": 279
     },
     "BCN-HEL": {
       "found": 139,
       "errors": 0,
-      "added": 0,
-      "total": 287
+      "added": 5,
+      "total": 292
     },
     "HEL-KBV": {
       "found": 5,
@@ -113,14 +113,14 @@
     "HEL-MUC": {
       "found": 59,
       "errors": 0,
-      "added": 2,
-      "total": 110
+      "added": 9,
+      "total": 119
     },
     "MUC-HEL": {
-      "found": 57,
+      "found": 50,
       "errors": 0,
-      "added": 0,
-      "total": 117
+      "added": 4,
+      "total": 121
     },
     "HEL-AGB": {
       "found": 0,
@@ -135,7 +135,7 @@
       "total": 0
     },
     "HEL-FMM": {
-      "found": 1,
+      "found": 0,
       "errors": 0,
       "added": 0,
       "total": 1
