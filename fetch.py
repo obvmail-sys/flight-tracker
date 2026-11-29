@@ -41,6 +41,9 @@ REF_URL = "https://api.travelpayouts.com/data/ru/{}.json"
 REF_MAX_AGE_DAYS = 7
 
 API_URL = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates"
+# Второй источник: самая низкая цена на каждый день месяца. По замеру даёт
+# в 2–2,5 раза больше дат, чем prices_for_dates, но без авиакомпании/времени/ссылки.
+MM_URL = "https://api.travelpayouts.com/v2/prices/month-matrix"
 PAGE_LIMIT = 1000  # максимум, который отдаёт API
 MAX_PAGES = 5
 REQUEST_PAUSE_S = 0.3
@@ -250,7 +253,53 @@ class Collector:
                         "duration_min": r.get("duration_to") or r.get("duration"),
                         "link": r.get("link"),
                     })
+        # month-matrix: добираем даты, которых нет в prices_for_dates (или где там дороже)
+        best = {}
+        for r in out:
+            best[r["departure_date"]] = min(best.get(r["departure_date"], 1e12), r["price_eur"])
+        for m in months_between(self.dep_from, self.dep_to):
+            for r in self.query_mm(o, dst, m):
+                dep = iso_date(r.get("depart_date"))
+                if (not dep or r.get("value") is None
+                        or not self.dep_from <= date.fromisoformat(dep) <= self.dep_to):
+                    continue
+                price = round(float(r["value"]), 2)
+                if price >= best.get(dep, 1e12):
+                    continue
+                best[dep] = price
+                out.append({
+                    "origin": o, "destination": dst,
+                    "departure_date": dep,
+                    "departure_time": None,
+                    "price_eur": price,
+                    "airline": None,
+                    "flight_number": None,
+                    "transfers": r.get("number_of_changes"),
+                    "duration_min": r.get("duration") or None,
+                    "link": None,
+                    "source": "mm",
+                })
         return out
+
+    def query_mm(self, o: str, dst: str, month: date) -> list[dict]:
+        self.requests += 1
+        params = dict(origin=o, destination=dst, month=month.isoformat(), one_way="true",
+                      currency="eur", show_to_affiliates="false")
+        desc = "month-matrix " + " ".join(f"{k}={v}" for k, v in params.items() if k in ("origin", "destination", "month"))
+        try:
+            j = _request_json(f"{MM_URL}?{urllib.parse.urlencode({**params, 'token': self.token})}", self.token)
+            if j.get("success") is False:
+                raise ApiError(f"API success=false: {j.get('error') or j}")
+            data = j.get("data") or []
+            log.info("OK  %-60s → %d", desc, len(data))
+            return data if isinstance(data, list) else []
+        except ApiError as e:
+            msg = f"{desc}: {e}"
+            log.error("ERR %s", msg)
+            self.errors.append(msg)
+            return []
+        finally:
+            time.sleep(REQUEST_PAUSE_S)
 
 
 # ---------------------------------------------------------------- storage

@@ -195,6 +195,9 @@ const relDT = s => {
   const same = (a, b) => a.toDateString() === b.toDateString();
   return `${same(d, t) ? "сегодня" : same(d, y) ? "вчера" : same(d, tm) ? "завтра" : d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" })} в ${hm}`;
 };
+// Ссылка на покупку: точная из API, иначе — поиск Aviasales на эту дату (HEL0312BCN1)
+const buyUrl = r => r.link ? AVIASALES + r.link
+  : `${AVIASALES}/search/${r.origin}${r.departure_date.slice(8, 10)}${r.departure_date.slice(5, 7)}${r.destination}1`;
 const fmtDur = m => m ? `${Math.floor(m / 60)} ч ${String(m % 60).padStart(2, "0")} м` : "";
 // Даты считаем в местном времени браузера (не через UTC: в Финляндии UTC+2,
 // и toISOString() сдвигал полночь на предыдущий день).
@@ -664,10 +667,10 @@ function tableHtml(rows, { sortable = false, minByDate = {} } = {}) {
       <td>${esc(r.departure_time || "")}</td>
       <td class="num"><b>${fmtEur(r.price_eur)}</b></td>
       <td class="num ${r.change < 0 ? "down" : r.change > 0 ? "up" : "muted"}">${r.change ? (r.change > 0 ? "+" : "−") + Math.abs(Math.round(r.change)) : "·"}</td>
-      <td>${esc(r.airline)}${r.flight_number ? " " + esc(r.flight_number) : ""}</td>
+      <td>${r.airline ? esc(r.airline) + (r.flight_number ? " " + esc(r.flight_number) : "") : '<span class="muted" title="Цена из календаря Aviasales: рейс уточняется по ссылке">календарь</span>'}</td>
       <td class="num">${r.transfers ?? "?"}</td>
       <td class="num">${fmtDur(r.duration_min)}</td>
-      <td>${r.link ? `<a href="${esc(AVIASALES + r.link)}" target="_blank" rel="noopener">Aviasales →</a>` : ""}</td>
+      <td><a href="${esc(buyUrl(r))}" target="_blank" rel="noopener">Aviasales →</a></td>
     </tr>`).join("") || `<tr><td colspan="8" class="muted">Нет рейсов</td></tr>`) +
     `</tbody></table></div>`;
 }
@@ -751,8 +754,8 @@ function renderWeekends(from, to, wFrom, wTo, tr) {
   const sec = document.createElement("section");
   sec.className = "card";
   const leg = (r, dir) => r
-    ? `${dir} ${fmtDate(r.departure_date)} ${esc(r.departure_time || "")}${isMulti() ? ` · ${r.origin}→${r.destination}` : ""} · ${fmtEur(r.price_eur)} · ${esc(r.airline || "")}${r.transfers ? `, ${r.transfers} пер.` : ", прямой"}` +
-      (r.link ? ` <a href="${esc(AVIASALES + r.link)}" target="_blank" rel="noopener">купить</a>` : "")
+    ? `${dir} ${fmtDate(r.departure_date)} ${esc(r.departure_time || "")}${isMulti() ? ` · ${r.origin}→${r.destination}` : ""} · ${fmtEur(r.price_eur)} · ${esc(r.airline || "календарь")}${r.transfers ? `, ${r.transfers} пер.` : ", прямой"}` +
+      ` <a href="${esc(buyUrl(r))}" target="_blank" rel="noopener">купить</a>`
     : `${dir} — нет цены в кэше`;
   sec.innerHTML = `
     <div class="head"><span class="bar" style="background:var(--good)"></span><h2>⚽ Выходные под матч</h2></div>
