@@ -727,26 +727,38 @@ $("matchBtn").addEventListener("click", () => {
 });
 $("allDays").addEventListener("click", () => { DAYS.out = new Set(); DAYS.back = new Set(); drawDayChips(); show(); });
 
-// ---------- Блок «Выходные под матч»: для каждого воскресенья окна — 4 комбинации
-// туда пт/сб × обратно вс/пн, по самому дешёвому рейсу на дату (с учётом фильтра пересадок).
-const COMBOS = [[-2, 0, "пт → вс"], [-2, 1, "пт → пн"], [-1, 0, "сб → вс"], [-1, 1, "сб → пн"]];
+// ---------- Блок «Поездки по выбранным дням»: для каждой недели — все комбинации
+// «день туда × день обратно» из выбранных кнопок (по умолчанию пт/сб → вс/пн).
+// Возврат — ближайший выбранный день ПОСЛЕ вылета (сб → сб = через неделю).
+// Цена — сумма самых дешёвых билетов в одну сторону на эти даты (с учётом пересадок).
 const wkOpen = new Set();
 function renderWeekends(from, to, wFrom, wTo, tr) {
   const ext = (ds, n) => iso(addDays(new Date(ds + "T00:00:00"), n));
   const cheapest = rows => { const m = {}; for (const r of rows) if (!m[r.departure_date] || r.price_eur < m[r.departure_date].price_eur) m[r.departure_date] = r; return m; };
-  const outBy = cheapest(currentRows(from, to, ext(wFrom, -2), wTo, tr));
-  const backBy = cheapest(currentRows(to, from, wFrom, ext(wTo, 1), tr));
+  const outDays = DAYS.out.size ? WD_ORDER.filter(d => DAYS.out.has(d)) : MATCH.out;
+  const backDays = DAYS.back.size ? WD_ORDER.filter(d => DAYS.back.has(d)) : MATCH.back;
+  const isMatchSet = outDays.join() === MATCH.out.join() && backDays.join() === MATCH.back.join();
+  const outBy = cheapest(currentRows(from, to, wFrom, wTo, tr));
+  const backBy = cheapest(currentRows(to, from, wFrom, ext(wTo, 7), tr));
 
   const weeks = [];
-  let sun = new Date(wFrom + "T00:00:00"); sun = addDays(sun, (7 - sun.getDay()) % 7);
-  for (; iso(sun) <= wTo; sun = addDays(sun, 7)) {
-    const su = iso(sun);
-    const combos = COMBOS.map(([dOut, dBack, label]) => {
-      const a = outBy[ext(su, dOut)], b = backBy[ext(su, dBack)];
-      return { label, a, b, total: a && b ? a.price_eur + b.price_eur : null };
-    });
+  let mon = new Date(wFrom + "T00:00:00"); mon = addDays(mon, -((mon.getDay() + 6) % 7));  // понедельник недели
+  for (; iso(mon) <= wTo; mon = addDays(mon, 7)) {
+    const combos = [];
+    for (const d of outDays) {
+      const outDate = iso(addDays(mon, (d + 6) % 7));
+      if (outDate < wFrom || outDate > wTo) continue;
+      for (const b of backDays) {
+        const gap = ((b - d + 7) % 7) || 7;
+        const backDate = ext(outDate, gap);
+        const a = outBy[outDate], bb = backBy[backDate];
+        combos.push({ label: `${WD[d]} → ${WD[b]}${gap === 7 ? " (через неделю)" : ""}`, outDate, backDate,
+                      a, b: bb, total: a && bb ? a.price_eur + bb.price_eur : null, star: d === 6 && b === 1 });
+      }
+    }
+    if (!combos.length) continue;
     const ok = combos.filter(c => c.total != null);
-    weeks.push({ su, combos, best: ok.length ? ok.reduce((m, c) => c.total < m.total ? c : m) : null });
+    weeks.push({ su: iso(mon), combos, best: ok.length ? ok.reduce((m, c) => c.total < m.total ? c : m) : null });
   }
   const full = weeks.filter(w => w.best);
   const cheapestWeek = full.length ? full.reduce((m, w) => w.best.total < m.best.total ? w : m) : null;
@@ -758,10 +770,11 @@ function renderWeekends(from, to, wFrom, wTo, tr) {
       ` <a href="${esc(buyUrl(r))}" target="_blank" rel="noopener">купить</a>`
     : `${dir} — нет цены в кэше`;
   sec.innerHTML = `
-    <div class="head"><span class="bar" style="background:var(--good)"></span><h2>⚽ Выходные под матч</h2></div>
-    <div class="muted hint" style="margin-top:4px">Для каждого воскресенья: туда в пятницу или субботу, обратно в воскресенье или понедельник — 4 комбинации, сумма двух билетов в одну сторону.
-      Полных вариантов: ${full.length} из ${weeks.length} выходных.</div>
-    <div class="legend"><span><i class="dot" style="background:var(--good);opacity:.4"></i>Цена поездки (лучшая комбинация)</span><span><i class="curve" style="border-color:var(--good)"></i>Плавная кривая</span></div>
+    <div class="head"><span class="bar" style="background:var(--good)"></span><h2>${isMatchSet ? "⚽ Выходные под матч" : "Поездки по выбранным дням"}</h2></div>
+    <div class="muted hint" style="margin-top:4px">Туда: <b>${outDays.map(d => WD[d]).join(", ")}</b> · обратно: <b>${backDays.map(d => WD[d]).join(", ")}</b>
+      (ближайший выбранный день после вылета) — ${outDays.length * backDays.length} комбинац${plural(outDays.length * backDays.length, "ия", "ии", "ий")} на неделю, сумма двух билетов в одну сторону.
+      Дни меняются кнопками выше. Полных вариантов: ${full.length} из ${weeks.length} недель.</div>
+    <div class="legend"><span><i class="dot" style="background:var(--good);opacity:.4"></i>Цена поездки (лучшая комбинация недели, по дате вылета)</span><span><i class="curve" style="border-color:var(--good)"></i>Плавная кривая</span></div>
     <div class="chart wkchart"></div>
     <div class="wklist"></div>`;
   $("dirs").append(sec);
@@ -778,24 +791,24 @@ function renderWeekends(from, to, wFrom, wTo, tr) {
     let g = "";
     for (let i = 0; i <= 4; i++) { const v = y0 + (y1 - y0) * i / 4; g += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end">€${Math.round(v)}</text>`; }
     g += xTicks(x0, x1, X, H, P, W);
-    const pseudo = full.map(w => ({ departure_date: w.su, price_eur: w.best.total }));
-    for (const w of full) g += `<circle cx="${X(+new Date(w.su + "T00:00:00"))}" cy="${Y(w.best.total)}" r="5" fill="var(--good)" fill-opacity=".35" stroke="transparent" stroke-width="10" data-wk="${w.su}" data-tip="${esc(`вс ${fmtDate(w.su)}: ${fmtEur(w.best.total)} (${w.best.label})`)}" style="cursor:pointer"/>`;
+    const pseudo = full.map(w => ({ departure_date: w.best.outDate, price_eur: w.best.total }));
+    for (const w of full) g += `<circle cx="${X(+new Date(w.best.outDate + "T00:00:00"))}" cy="${Y(w.best.total)}" r="5" fill="var(--good)" fill-opacity=".35" stroke="transparent" stroke-width="10" data-wk="${w.su}" data-tip="${esc(`${fmtDate(w.best.outDate)} → ${fmtDate(w.best.backDate)}: ${fmtEur(w.best.total)}`)}" style="cursor:pointer"/>`;
     g += `<g pointer-events="none">${curvePaths(lowess(pseudo), X, Y, "var(--good)")}</g>`;
     el.innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Цена поездки по выходным">${g}</svg>`;
-  } else el.innerHTML = '<div class="muted">Пока нет выходных, где в кэше есть и «туда», и «обратно».</div>';
+  } else el.innerHTML = '<div class="muted">Пока нет недель, где в кэше есть и «туда», и «обратно» на выбранные дни.</div>';
 
   // список выходных: полные — раскрываемые карточки; без данных — одной строкой
   const empty = weeks.length - full.length;
   sec.querySelector(".wklist").innerHTML = full.map(w => {
     const cheapAll = Math.min(...w.combos.filter(c => c.total != null).map(c => c.total));
     return `<details class="wk${w === cheapestWeek ? " best" : ""}" data-su="${w.su}" ${wkOpen.has(w.su) ? "open" : ""}>
-      <summary><b>${fmtDate(ext(w.su, -1))} – ${fmtDate(w.su)}</b><span>от <b>${fmtEur(w.best.total)}</b></span>
-        <span class="muted">${w.best.label}${w === cheapestWeek ? " · самые дешёвые выходные" : ""}</span></summary>
+      <summary><b>${fmtDate(w.best.outDate)} → ${fmtDate(w.best.backDate)}</b><span>от <b>${fmtEur(w.best.total)}</b></span>
+        <span class="muted">${w.combos.length > 1 ? `лучшее из ${w.combos.filter(c => c.total != null).length}` : ""}${w === cheapestWeek ? " · самая дешёвая неделя" : ""}</span></summary>
       <div class="wkbody">${w.combos.map(c => `<div class="combo${c.total === cheapAll ? " top" : ""}${c.total == null ? " none" : ""}">
-          <b>${c.label}</b> ${c.total != null ? `— <b>${fmtEur(c.total)}</b>` : "— нет полной пары"}${c.label === "сб → пн" ? ' <span class="muted">★ удобнее всего</span>' : ""}
+          <b>${c.label}</b> <span class="muted">${fmtDate(c.outDate)} → ${fmtDate(c.backDate)}</span> ${c.total != null ? `— <b>${fmtEur(c.total)}</b>` : "— нет полной пары"}${isMatchSet && c.star ? ' <span class="muted">★ удобнее всего</span>' : ""}
           <div class="legs">${leg(c.a, "туда")}<br>${leg(c.b, "обратно")}</div></div>`).join("")}</div>
     </details>`;
-  }).join("") + (empty ? `<div class="muted hint" style="margin-top:8px">Выходных без полной пары цен: ${empty} — появятся, когда в кэше будут и «туда», и «обратно».</div>` : "");
+  }).join("") + (empty ? `<div class="muted hint" style="margin-top:8px">Недель без полной пары цен: ${empty} — появятся, когда в кэше будут и «туда», и «обратно».</div>` : "");
   sec.querySelectorAll("details.wk").forEach(d => d.addEventListener("toggle", () => d.open ? wkOpen.add(d.dataset.su) : wkOpen.delete(d.dataset.su)));
   sec.querySelectorAll("[data-wk]").forEach(c => c.addEventListener("click", () => {
     const d = sec.querySelector(`details.wk[data-su="${c.dataset.wk}"]`); if (!d) return;
