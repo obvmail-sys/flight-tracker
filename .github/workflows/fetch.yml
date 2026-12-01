@@ -27,7 +27,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # не коммит, который запустил сбор, а самая свежая версия ветки
+      # (иначе два сбора подряд конфликтуют по данным)
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Check interval
         id: gate
@@ -53,35 +57,33 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch prices
+      - name: Fetch prices and commit
         id: fetch
         if: steps.gate.outputs.skip != 'true'
         env:
           TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
-        run: python fetch.py
-        # даже если все запросы упали, коммитим last_run.json со статусом
-        continue-on-error: true
-
-      - name: Commit data
-        if: steps.gate.outputs.skip != 'true'
+          BRANCH: ${{ github.ref_name }}
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data
-          if git diff --cached --quiet; then
-            echo "Нет изменений"
-            exit 0
-          fi
-          git commit -m "data: prices $(date -u +'%Y-%m-%d %H:%M UTC')"
-          for i in 1 2 3 4; do
-            git push && exit 0
-            git pull --rebase
-            sleep $((i * 5))
+          rc=0
+          for attempt in 1 2 3; do
+            # всегда собираем поверх самой свежей версии ветки
+            git fetch -q origin "$BRANCH"
+            git reset -q --hard "origin/$BRANCH"
+            rc=0; python fetch.py || rc=$?   # даже при ошибках API коммитим last_run.json со статусом
+            git add -A data
+            if git diff --cached --quiet; then echo "Нет изменений"; break; fi
+            git commit -q -m "data: prices $(date -u +'%Y-%m-%d %H:%M UTC')"
+            if git push -q origin "HEAD:$BRANCH"; then echo "Сохранено (попытка $attempt)"; break; fi
+            echo "Ветка изменилась во время сбора — повторяю поверх свежей версии"
+            sleep $((attempt * 10))
+            [ "$attempt" = 3 ] && { echo "::error::не удалось сохранить данные"; exit 1; }
           done
-          exit 1
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
 
       - name: Fail if fetch failed
-        if: steps.gate.outputs.skip != 'true' && steps.fetch.outcome == 'failure'
+        if: steps.gate.outputs.skip != 'true' && steps.fetch.outputs.rc != '0'
         run: |
           echo "::error::fetch.py завершился с ошибкой — см. лог шага Fetch prices"
           exit 1
