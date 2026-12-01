@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-01T03:00:05Z",
+  "checked_at": "2026-12-01T07:00:19Z",
   "ok": true,
   "requests": 180,
   "errors": [],
@@ -8,7 +8,7 @@
     "to": "2027-05-30"
   },
   "found": 381,
-  "added": 12,
+  "added": 0,
   "config": {
     "collect_days_min": 0,
     "collect_days_max": 180
@@ -113,13 +113,13 @@
     "HEL-MUC": {
       "found": 55,
       "errors": 0,
-      "added": 2,
+      "added": 0,
       "total": 138
     },
     "MUC-HEL": {
       "found": 69,
       "errors": 0,
-      "added": 10,
+      "added": 0,
       "total": 183
     },
     "HEL-AGB": {
