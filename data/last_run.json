@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-01T07:00:19Z",
+  "checked_at": "2026-12-01T11:00:29Z",
   "ok": true,
   "requests": 180,
   "errors": [],
@@ -7,8 +7,8 @@
     "from": "2026-12-01",
     "to": "2027-05-30"
   },
-  "found": 381,
-  "added": 0,
+  "found": 377,
+  "added": 6,
   "config": {
     "collect_days_min": 0,
     "collect_days_max": 180
@@ -76,7 +76,7 @@
       ],
       "found": {
         "HEL-MUC": 55,
-        "MUC-HEL": 69,
+        "MUC-HEL": 65,
         "HEL-AGB": 0,
         "AGB-HEL": 0,
         "HEL-FMM": 0,
@@ -117,10 +117,10 @@
       "total": 138
     },
     "MUC-HEL": {
-      "found": 69,
+      "found": 65,
       "errors": 0,
-      "added": 0,
-      "total": 183
+      "added": 6,
+      "total": 189
     },
     "HEL-AGB": {
       "found": 0,
