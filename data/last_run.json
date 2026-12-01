@@ -1,14 +1,14 @@
 {
-  "checked_at": "2026-12-01T15:00:46Z",
+  "checked_at": "2026-12-01T15:26:58Z",
   "ok": true,
-  "requests": 180,
+  "requests": 252,
   "errors": [],
   "window": {
     "from": "2026-12-01",
     "to": "2027-05-30"
   },
-  "found": 372,
-  "added": 32,
+  "found": 684,
+  "added": 326,
   "config": {
     "collect_days_min": 0,
     "collect_days_max": 180
@@ -31,6 +31,31 @@
       "found": {
         "HEL-BCN": 117,
         "BCN-HEL": 127
+      },
+      "failed_legs": []
+    },
+    {
+      "id": "hel_bkk-dmk",
+      "name": "Бангкок",
+      "from": [
+        "HEL"
+      ],
+      "to": [
+        "BKK",
+        "DMK"
+      ],
+      "unknown": [],
+      "legs": [
+        "HEL-BKK",
+        "BKK-HEL",
+        "HEL-DMK",
+        "DMK-HEL"
+      ],
+      "found": {
+        "HEL-BKK": 123,
+        "BKK-HEL": 104,
+        "HEL-DMK": 53,
+        "DMK-HEL": 31
       },
       "failed_legs": []
     },
@@ -76,7 +101,7 @@
       ],
       "found": {
         "HEL-MUC": 58,
-        "MUC-HEL": 65,
+        "MUC-HEL": 66,
         "HEL-AGB": 0,
         "AGB-HEL": 0,
         "HEL-FMM": 0,
@@ -89,14 +114,38 @@
     "HEL-BCN": {
       "found": 117,
       "errors": 0,
-      "added": 8,
-      "total": 352
+      "added": 2,
+      "total": 354
     },
     "BCN-HEL": {
       "found": 127,
       "errors": 0,
-      "added": 19,
-      "total": 372
+      "added": 2,
+      "total": 374
+    },
+    "HEL-BKK": {
+      "found": 123,
+      "errors": 0,
+      "added": 123,
+      "total": 123
+    },
+    "BKK-HEL": {
+      "found": 104,
+      "errors": 0,
+      "added": 104,
+      "total": 104
+    },
+    "HEL-DMK": {
+      "found": 53,
+      "errors": 0,
+      "added": 53,
+      "total": 53
+    },
+    "DMK-HEL": {
+      "found": 31,
+      "errors": 0,
+      "added": 31,
+      "total": 31
     },
     "HEL-KBV": {
       "found": 5,
@@ -113,14 +162,14 @@
     "HEL-MUC": {
       "found": 58,
       "errors": 0,
-      "added": 5,
+      "added": 0,
       "total": 143
     },
     "MUC-HEL": {
-      "found": 65,
+      "found": 66,
       "errors": 0,
-      "added": 0,
-      "total": 189
+      "added": 11,
+      "total": 200
     },
     "HEL-AGB": {
       "found": 0,
@@ -157,6 +206,16 @@
       "Эль-Прат",
       "Барселона",
       "Испания"
+    ],
+    "BKK": [
+      "Суварнабхуми",
+      "Бангкок",
+      "Таиланд"
+    ],
+    "DMK": [
+      "Дон-Муанг",
+      "Бангкок",
+      "Таиланд"
     ],
     "FMM": [
       "Мемминген",
