@@ -141,7 +141,7 @@
 <body>
 <main>
   <h1>Цены на авиабилеты</h1>
-  <div class="muted">Билеты в одну сторону, туда и обратно отдельно · данные Aviasales (кэш 2–7 дней), EUR</div>
+  <div class="muted">Билеты в одну сторону, туда и обратно отдельно · данные Aviasales (кэш 2–7 дней), EUR · <span id="ver"></span></div>
 
   <nav class="tabs" id="tabs"></nav>
 
@@ -932,6 +932,20 @@ $("addSave").addEventListener("click", () => {
   drawTabs();
 });
 
+// Защита от устаревшей копии страницы: браузер/GitHub Pages могут до ~10 минут
+// и дольше показывать старую версию. Сверяем версию с файлом на сервере и,
+// если она новее, один раз перезагружаемся с обходом кэша.
+const APP_VERSION = "2026-12-01.2";
+fetch("index.html?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
+  const v = (t.match(/const APP_VERSION = "([^"]+)"/) || [])[1];
+  if (v && v !== APP_VERSION) {
+    let tried = false;
+    try { tried = sessionStorage.getItem("ft_reload") === v; sessionStorage.setItem("ft_reload", v); } catch {}
+    if (!tried) { const u = new URL(location.href); u.searchParams.set("v", v); location.replace(u); }
+  }
+}).catch(() => {});
+
+$("ver").textContent = "версия сайта " + APP_VERSION;
 load().catch(e => { $("status").textContent = "Ошибка загрузки данных: " + e.message; $("status").classList.add("err"); });
 </script>
 </body>
