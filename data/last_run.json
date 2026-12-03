@@ -1,14 +1,14 @@
 {
-  "checked_at": "2026-12-02T23:01:45Z",
+  "checked_at": "2026-12-03T03:01:58Z",
   "ok": true,
-  "requests": 216,
+  "requests": 252,
   "errors": [],
   "window": {
-    "from": "2026-12-02",
-    "to": "2027-05-31"
+    "from": "2026-12-03",
+    "to": "2027-06-01"
   },
-  "found": 637,
-  "added": 120,
+  "found": 636,
+  "added": 34,
   "config": {
     "collect_days_min": 0,
     "collect_days_max": 180
@@ -30,7 +30,7 @@
       ],
       "found": {
         "HEL-BCN": 108,
-        "BCN-HEL": 126
+        "BCN-HEL": 128
       },
       "failed_legs": []
     },
@@ -52,9 +52,9 @@
         "DMK-HEL"
       ],
       "found": {
-        "HEL-BKK": 112,
+        "HEL-BKK": 110,
         "BKK-HEL": 88,
-        "HEL-DMK": 50,
+        "HEL-DMK": 49,
         "DMK-HEL": 23
       },
       "failed_legs": []
@@ -94,50 +94,50 @@
     "HEL-BCN": {
       "found": 108,
       "errors": 0,
-      "added": 25,
-      "total": 445
+      "added": 5,
+      "total": 450
     },
     "BCN-HEL": {
-      "found": 126,
+      "found": 128,
       "errors": 0,
-      "added": 15,
-      "total": 457
+      "added": 17,
+      "total": 474
     },
     "HEL-BKK": {
-      "found": 112,
+      "found": 110,
       "errors": 0,
-      "added": 19,
-      "total": 226
+      "added": 1,
+      "total": 227
     },
     "BKK-HEL": {
       "found": 88,
       "errors": 0,
-      "added": 31,
-      "total": 263
+      "added": 6,
+      "total": 269
     },
     "HEL-DMK": {
-      "found": 50,
+      "found": 49,
       "errors": 0,
-      "added": 6,
+      "added": 0,
       "total": 86
     },
     "DMK-HEL": {
       "found": 23,
       "errors": 0,
-      "added": 7,
-      "total": 52
+      "added": 1,
+      "total": 53
     },
     "HEL-MUC": {
       "found": 61,
       "errors": 0,
-      "added": 10,
+      "added": 0,
       "total": 255
     },
     "MUC-HEL": {
       "found": 69,
       "errors": 0,
-      "added": 7,
-      "total": 261
+      "added": 4,
+      "total": 265
     },
     "HEL-AGB": {
       "found": 0,
