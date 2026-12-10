@@ -1,14 +1,14 @@
 {
-  "checked_at": "2026-12-10T11:08:17Z",
+  "checked_at": "2026-12-10T12:18:20Z",
   "ok": true,
-  "requests": 252,
+  "requests": 294,
   "errors": [],
   "window": {
     "from": "2026-12-10",
     "to": "2027-06-08"
   },
-  "found": 696,
-  "added": 42,
+  "found": 957,
+  "added": 261,
   "config": {
     "collect_days_min": 0,
     "collect_days_max": 180
@@ -30,7 +30,7 @@
       ],
       "found": {
         "HEL-BCN": 107,
-        "BCN-HEL": 78
+        "BCN-HEL": 77
       },
       "failed_legs": []
     },
@@ -56,6 +56,26 @@
         "BKK-HEL": 95,
         "HEL-DMK": 55,
         "DMK-HEL": 27
+      },
+      "failed_legs": []
+    },
+    {
+      "id": "hel_gdn",
+      "name": "Гданьск",
+      "from": [
+        "HEL"
+      ],
+      "to": [
+        "GDN"
+      ],
+      "unknown": [],
+      "legs": [
+        "HEL-GDN",
+        "GDN-HEL"
+      ],
+      "found": {
+        "HEL-GDN": 167,
+        "GDN-HEL": 95
       },
       "failed_legs": []
     },
@@ -94,11 +114,11 @@
     "HEL-BCN": {
       "found": 107,
       "errors": 0,
-      "added": 6,
+      "added": 0,
       "total": 853
     },
     "BCN-HEL": {
-      "found": 78,
+      "found": 77,
       "errors": 0,
       "added": 0,
       "total": 705
@@ -106,26 +126,38 @@
     "HEL-BKK": {
       "found": 148,
       "errors": 0,
-      "added": 17,
-      "total": 766
+      "added": 1,
+      "total": 767
     },
     "BKK-HEL": {
       "found": 95,
       "errors": 0,
-      "added": 17,
+      "added": 0,
       "total": 731
     },
     "HEL-DMK": {
       "found": 55,
       "errors": 0,
-      "added": 1,
-      "total": 229
+      "added": 2,
+      "total": 231
     },
     "DMK-HEL": {
       "found": 27,
       "errors": 0,
       "added": 0,
       "total": 108
+    },
+    "HEL-GDN": {
+      "found": 167,
+      "errors": 0,
+      "added": 164,
+      "total": 164
+    },
+    "GDN-HEL": {
+      "found": 95,
+      "errors": 0,
+      "added": 94,
+      "total": 94
     },
     "HEL-MUC": {
       "found": 119,
@@ -136,7 +168,7 @@
     "MUC-HEL": {
       "found": 67,
       "errors": 0,
-      "added": 1,
+      "added": 0,
       "total": 474
     },
     "HEL-AGB": {
@@ -189,6 +221,11 @@
       "Мемминген",
       "Мемминген",
       "Германия"
+    ],
+    "GDN": [
+      "Лех Валенса",
+      "Гданьск",
+      "Польша"
     ],
     "HEL": [
       "Вантаа",
