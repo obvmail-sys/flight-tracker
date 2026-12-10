@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-10T06:59:57Z",
+  "checked_at": "2026-12-10T07:08:00Z",
   "ok": true,
   "requests": 252,
   "errors": [],
@@ -8,7 +8,7 @@
     "to": "2027-06-08"
   },
   "found": 701,
-  "added": 0,
+  "added": 4,
   "config": {
     "collect_days_min": 0,
     "collect_days_max": 180
@@ -106,8 +106,8 @@
     "HEL-BKK": {
       "found": 150,
       "errors": 0,
-      "added": 0,
-      "total": 745
+      "added": 4,
+      "total": 749
     },
     "BKK-HEL": {
       "found": 95,
