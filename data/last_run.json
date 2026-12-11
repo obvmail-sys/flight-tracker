@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-11T03:08:42Z",
+  "checked_at": "2026-12-11T07:08:51Z",
   "ok": true,
   "requests": 294,
   "errors": [],
@@ -7,8 +7,8 @@
     "from": "2026-12-11",
     "to": "2027-06-09"
   },
-  "found": 899,
-  "added": 45,
+  "found": 909,
+  "added": 50,
   "config": {
     "collect_days_min": 0,
     "collect_days_max": 180
@@ -52,10 +52,10 @@
         "DMK-HEL"
       ],
       "found": {
-        "HEL-BKK": 135,
-        "BKK-HEL": 74,
-        "HEL-DMK": 50,
-        "DMK-HEL": 16
+        "HEL-BKK": 136,
+        "BKK-HEL": 79,
+        "HEL-DMK": 51,
+        "DMK-HEL": 17
       },
       "failed_legs": []
     },
@@ -75,7 +75,7 @@
       ],
       "found": {
         "HEL-GDN": 166,
-        "GDN-HEL": 95
+        "GDN-HEL": 97
       },
       "failed_legs": []
     },
@@ -114,55 +114,55 @@
     "HEL-BCN": {
       "found": 106,
       "errors": 0,
-      "added": 2,
+      "added": 0,
       "total": 891
     },
     "BCN-HEL": {
       "found": 78,
       "errors": 0,
-      "added": 6,
+      "added": 0,
       "total": 741
     },
     "HEL-BKK": {
-      "found": 135,
+      "found": 136,
       "errors": 0,
-      "added": 17,
-      "total": 876
+      "added": 12,
+      "total": 888
     },
     "BKK-HEL": {
-      "found": 74,
+      "found": 79,
       "errors": 0,
-      "added": 10,
-      "total": 839
+      "added": 22,
+      "total": 861
     },
     "HEL-DMK": {
-      "found": 50,
+      "found": 51,
       "errors": 0,
-      "added": 0,
-      "total": 247
+      "added": 2,
+      "total": 249
     },
     "DMK-HEL": {
-      "found": 16,
+      "found": 17,
       "errors": 0,
-      "added": 0,
-      "total": 112
+      "added": 1,
+      "total": 113
     },
     "HEL-GDN": {
       "found": 166,
       "errors": 0,
-      "added": 4,
-      "total": 221
+      "added": 3,
+      "total": 224
     },
     "GDN-HEL": {
-      "found": 95,
+      "found": 97,
       "errors": 0,
-      "added": 4,
-      "total": 137
+      "added": 10,
+      "total": 147
     },
     "HEL-MUC": {
       "found": 118,
       "errors": 0,
-      "added": 2,
+      "added": 0,
       "total": 569
     },
     "MUC-HEL": {
